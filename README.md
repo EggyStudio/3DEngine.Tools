@@ -275,7 +275,7 @@ beside them, the captures under `.github/assets`, and the items of `.github/REVI
 runs it with its path and its name, and with a list of the pictures sent on the way where it keeps
 one, which needs Pillow to save them as WebP. A picture's caption is the line its folder's
 captions.md gives it and nothing else, the commit's sentence telling of the work rather than the
-picture, so a picture with none stands without a caption and the script counts it on its output.
+picture, so a picture with none stands without a caption on the page and is failed by name.
 
 ```bash
 python3 -I scripts/devlog.py <repo path> <Name> [sent-pictures.json] [--fixes <fixes.json>] [--commits]
@@ -299,7 +299,11 @@ picture with no date is put on. With none given it rewrites nothing, adds no pat
 sent picture with no date, naming it.
 
 It prints the days, pictures and items it wrote, and any line that breaks STYLE.md's mechanical
-rules, and with no repository given it prints how it is run.
+rules, and with no repository given it prints how it is run. The page is written before the checks
+are read, and the script exits 1 with a FAIL line each for a picture with no line in its folder's
+captions.md and for a note that names a picture, by its `.webp` file name, that the note's own day
+does not hold, the note of another day's picture or of one never filed. A note that names none is
+read as a table or a measure of the day and passes, as does a note on a day with no picture.
 
 A module keeps its own devlog, generated again in every commit that closes an item of its review, by
 the script of the Tools it takes as its submodule, run from the module's root with its name.

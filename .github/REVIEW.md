@@ -77,6 +77,9 @@ pointer. One commit an engine, after item 3's first part.
     most 1280, in the norm's check with the row's conformance moved from review to script. The two
     older readings at 1560 and 2000 wide are named by the check and their modules told. One commit.
 
+    Done at `c23e39e`, with `8192bdc` reading the line under a capture past a blank line and
+    `0430c42` reading the rule only where the norm carries it, each pushed and green.
+
 6. **A script files a picture.** Chosen on 2026-12-02 from the session's read of the tree against
     the README. What N 4.8 and 4.10 spell by hand, a script that names a picture by time, item and
     word into the day's dump folder with its captions line, and promotes one to the readings as a
@@ -86,7 +89,7 @@ pointer. One commit an engine, after item 3's first part.
 7. **The reviews' records against git.** Chosen on 2026-12-02 from the session's read of the tree
     against the README. A check that every hash a reply names exists, that each commit since the
     last reply is named once, and that a Done line's item number matches the list, run by the
-    reviews by eye today. One commit.
+    reviews by eye today. One commit. Done at `71cb7b4`.
 
 8. **The devlog's check.** Chosen on 2026-12-02 from the session's read of the tree against the
     README. The devlog's generator counts a picture with no caption and never fails it and checks no
@@ -97,7 +100,7 @@ pointer. One commit an engine, after item 3's first part.
 
 ## Verdicts
 
-Two red runs so far, the first mended in the commit after it.
+Three red runs so far, the first two mended in the commit after each.
 
 1. **Run 44345093619 of d3add46 was red on Windows alone (2026-11-18).** The sweep's tests split the
     script's output on a line feed and kept the carriage return, and Python wrote the pipe in the
@@ -111,6 +114,12 @@ Two red runs so far, the first mended in the commit after it.
     where it rewrote every file on Linux and Windows. The folder is reached through a symbolic link
     on macOS, so a path read from git and the path given can differ; the cause is to be shown by the
     mend's failing test. 6b711ed waits for that mend.
+
+3. **Run 46839954013 of 71cb7b4 was red on Windows alone (2026-12-02).** Six of the review check's
+    tests failed with access denied on a path under their temporary repository's git objects, 227
+    passed, Linux and macOS green. Git writes its objects read-only on Windows, so a fixture that
+    makes a repository clears the attribute before it deletes, in every test that makes one; the
+    mend is one commit read on Windows before item 8 goes on, and the run is read again on it.
 
 ## Decisions
 
@@ -590,3 +599,5 @@ tests; that test failed first with the head held, the made head changing a check
 apart. The link row's row names `13ca744`.
 
 The reviews' records read against git in the commit carrying this line. `scripts/reviewcheck.py <repo>` fails a Done line whose hash is no commit, an item number the list uses twice, a devlog line for an item the list lacks or whose commit its item does not name, and, with `--staged`, each commit since the last reply that the reply staged does not name once; with no flag it reads the newest committed reply against the one before it. It ran clean over Tools and the nine modules. ReviewCheckTests failed first on each fault and on a staged review that changes no reply. The commits since the last reply, each named once as the check asks: `c389096`, the GPU gate; `be1b6ab`, a module with no commit yet; `171dd18`, the push gate; `aaf5318`, the push gate's workflow option; `bf90647`, the usage cache and the status calls; `ea49287`, the usage cache's batches; `266b90e`, the usage re-read test; `a44ad3a`, the README's two captures and the norm's rule for them; `c23e39e`, the README rule checked by script; `8192bdc`, a caption allowed past a blank line; `0430c42`, the README rule read only where the norm carries it; and `f4071aa`, the script that files a picture, whose Done line stands in the list.
+
+The devlog's check in the commit carrying this line. `scripts/devlog.py` writes the page and then exits 1 with a FAIL line each for a picture with no line in its folder's captions.md, which it only counted before, and for a note that names a picture by its `.webp` file name that the note's own day does not hold. A note that names none, a table or a measure, passes, as does a note on a day with no picture, which Modeling's two notes of the 19th and the 25th of November are; a rule that failed them would fail a table for want of a picture it never speaks of. DevlogTests failed first on the uncaptioned picture, whose test reads the exit code and the name, and on the note naming another day's picture. The script ran clean over Tools and the nine modules on copies of their clones, none holding an uncaptioned picture or a note naming a missing one. The page was read by eye once, Landscape's 18 November rendered in a browser from a throwaway conversion of its DEVLOG.md, the pictures under their captions and the notes beside them in order, and the render is filed in the dump as `09-22-item-8-devlog-page-render.png`. The two module scripts were read by their imports: Vegetation's `scripts/captures.py` repeats the sRGB transfer, its `LINEAR` table and `encode`, and saves its WebP through Pillow directly, with no PFM; Modeling's `build/textures.py` repeats none of the sRGB, PFM or WebP code, its `encode` being the KTX2 mip encoding. Only one repeats any of it, and only the transfer, so no shared helper follows as an item. The commit since the last reply, named once as the check asks: `00deea0`, the two fixtures that clear git's read-only objects before they delete.

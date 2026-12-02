@@ -66,7 +66,7 @@ for d in PIC_DIRS:
         date = m.group(1) if m else (added[0] if added[0] else None)
         if not date: continue
         # A picture's caption is its captions.md line alone, the commit's sentence telling of the
-        # work and not the picture, so one with none stands without a caption and is counted.
+        # work and not the picture, so one with none stands without a caption and is failed.
         cap = captions.get(rel); h = None
         if cap is None: uncaptioned.append(rel)
         when = int(added[1]) if len(added) == 3 else 1 << 40
@@ -171,9 +171,21 @@ open(os.path.join(repo, "DEVLOG.md"), "w").write(text)
 bad = [l for l in text.split("\n") if BAD.search(l) and not l.startswith("![")]
 print(name, "days", len([d for d in days if days[d]["pictures"] or days[d]["done"] or days[d]["commits"]]), "pictures", sum(len(e["pictures"]) for e in days.values()), "done", sum(len(e["done"]) for e in days.values()), "commits", sum(len(e["commits"]) for e in days.values()), "bad lines", len(bad))
 for l in bad[:12]: print("  BAD:", l[:140])
-if uncaptioned:
-    print(f"{len(uncaptioned)} picture with no caption, shown without one" if len(uncaptioned) == 1 else f"{len(uncaptioned)} pictures with no caption, shown without one")
 if left_out:
     print(f"{left_out} commit left out, its sentence naming an engine" if left_out == 1 else f"{left_out} commits left out, their sentences naming an engine")
 if failing:
     print(f"{failing} commit left out, its sentence failing the line check" if failing == 1 else f"{failing} commits left out, their sentences failing the line check")
+# What the page cannot stand with is failed after it is written, each on a line of its own. A
+# picture with no line in its folder's captions.md is shown without a caption and named. A note
+# beside the pictures names the pictures it reads by their file names, and one named that its own
+# day does not hold is the note of another day's picture or of one that was never filed.
+faults = [f"a picture with no caption: {rel}" for rel in uncaptioned]
+for d in sorted(days):
+    held = {os.path.basename(path) for _, path, _, _ in days[d]["pictures"]}
+    for f, text in days[d]["notes"]:
+        for picture in dict.fromkeys(re.findall(r"[\w.-]+\.webp", text)):
+            if picture not in held:
+                faults.append(f"a note names a picture its day lacks: {f} names {picture}")
+for fault in faults:
+    print("FAIL", fault)
+sys.exit(1 if faults else 0)

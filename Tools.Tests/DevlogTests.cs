@@ -124,7 +124,7 @@ public class DevlogTests
     }
 
     [NeedsPythonFact]
-    public void A_Picture_With_No_Caption_Stands_Without_One_And_Is_Counted_And_Its_Commits_Sentence_Is_Not_Its_Caption()
+    public void A_Picture_With_No_Caption_Is_Failed_By_Name_Yet_Stands_Without_One_And_Its_Commits_Sentence_Is_Not_Its_Caption()
     {
         var repo = Directory.CreateTempSubdirectory("devlog-").FullName;
         try
@@ -132,12 +132,50 @@ public class DevlogTests
             Git(repo, "init", "-q");
             Commit(repo, ".github/assets/readings/2026-11-18-item-1-room.webp", "The test runner splits a part by its classes.");
 
-            var printed = Programs.Script("devlog.py", repo, "Sample");
+            var (code, printed) = Programs.Attempt("devlog.py", [], repo, "Sample");
             var devlog = File.ReadAllText(Path.Combine(repo, "DEVLOG.md"));
 
+            Assert.Equal(1, code);
+            Assert.Contains("FAIL a picture with no caption: .github/assets/readings/2026-11-18-item-1-room.webp", printed);
             Assert.Contains("![](.github/assets/readings/2026-11-18-item-1-room.webp)", devlog);
             Assert.DoesNotContain("test runner", devlog);
-            Assert.Contains("1 picture with no caption, shown without one", printed);
+        }
+        finally
+        {
+            foreach (var file in Directory.EnumerateFiles(repo, "*", SearchOption.AllDirectories)) File.SetAttributes(file, FileAttributes.Normal);
+            Directory.Delete(repo, true);
+        }
+    }
+
+    [NeedsPythonFact]
+    public void A_Note_Is_Read_Against_The_Pictures_Of_Its_Day_And_Failed_For_One_It_Names_That_The_Day_Lacks()
+    {
+        var repo = Directory.CreateTempSubdirectory("devlog-").FullName;
+        try
+        {
+            Git(repo, "init", "-q");
+            var pictures = Path.Combine(repo, ".github", "assets", "readings");
+            Directory.CreateDirectory(pictures);
+            File.WriteAllText(Path.Combine(pictures, "2026-11-18-item-1-room.webp"), "a");
+            File.WriteAllText(Path.Combine(pictures, "2026-11-19-item-1-hall.webp"), "b");
+            File.WriteAllText(Path.Combine(pictures, "captions.md"),
+                "2026-11-18-item-1-room.webp | A room of four walls.\n2026-11-19-item-1-hall.webp | A hall of two doors.\n");
+            File.WriteAllText(Path.Combine(pictures, "2026-11-18-item-1-room.md"),
+                "The room reads as `2026-11-18-item-1-room.webp` shows it.\n");
+            File.WriteAllText(Path.Combine(pictures, "2026-11-18-item-1-table.md"), "A table of measures, with no picture named.\n");
+            Git(repo, "add", "-A");
+            Git(repo, "commit", "-q", "-m", "Adds the readings.");
+
+            var (code, printed) = Programs.Attempt("devlog.py", [], repo, "Sample");
+            Assert.True(code == 0, printed);
+
+            File.WriteAllText(Path.Combine(pictures, "2026-11-18-item-1-room.md"),
+                "The room reads as `2026-11-18-item-1-room.webp` shows it, and the hall as `2026-11-19-item-1-hall.webp` does.\n");
+            var (failed, said) = Programs.Attempt("devlog.py", [], repo, "Sample");
+
+            Assert.Equal(1, failed);
+            Assert.Contains("FAIL a note names a picture its day lacks: 2026-11-18-item-1-room.md names 2026-11-19-item-1-hall.webp", said);
+            Assert.DoesNotContain("item-1-table", said);
         }
         finally
         {
