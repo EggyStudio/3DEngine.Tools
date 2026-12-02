@@ -384,6 +384,23 @@ section missing gives exit code 2.
 python3 -I scripts/archive.py <repo> [--under=<KB>]
 ```
 
+## Filing a picture
+
+`scripts/picture.py` files a picture as the norm spells by hand. `dump` copies an image as it was
+captured into `.github/dump/<date>/` under the time, the item and a word, as
+`09-41-item-3-stamps.png`, and adds its line to that day's `captions.md`, the file's name, a bar and
+one sentence, refusing where git does not ignore the dump folder, where the line is not one sentence
+ending in a full stop or where the name is taken. `promote` reads a dumped image, refuses it where
+its ground is not white, scales it down to 1280 wide or the width `--width` gives where it is wider,
+and writes it as a WebP to `.github/assets/readings/` under the dump's date with its line in the
+readings' `captions.md`, the line given or the dump's own. It commits nothing, and a refusal gives
+exit code 2 with the reason.
+
+```bash
+python3 -I scripts/picture.py dump <repo> <image> <word> --caption=<sentence> [--item=<n>]
+python3 -I scripts/picture.py promote <repo> <dumped image> [--caption=<sentence>] [--width=<px>]
+```
+
 ## A day's use
 
 `scripts/usage.py` sums a day's token use by session from the transcripts under
