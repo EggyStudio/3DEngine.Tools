@@ -384,6 +384,21 @@ section missing gives exit code 2.
 python3 -I scripts/archive.py <repo> [--under=<KB>]
 ```
 
+## A review's records
+
+`scripts/reviewcheck.py` reads a repository's review against its git history, as the reviews did by
+eye. It fails a Done line whose hash is no commit, an item number the list uses twice, and a line
+of the devlog for an item the list lacks or whose commit the item does not name. With `--staged`
+it reads the replies the staged review adds, and fails each commit since the last reply that they
+do not name once in backticks, leaving out the commits that change only the review's files and the
+devlog. With no flag it reads the newest committed reply against the one before it. A staged
+review that changes no reply is not read for the commits. It prints each fault and exits 1 where
+there is one.
+
+```bash
+python3 -I scripts/reviewcheck.py <repo> [--staged]
+```
+
 ## Filing a picture
 
 `scripts/picture.py` files a picture as the norm spells by hand. `dump` copies an image as it was

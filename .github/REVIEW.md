@@ -80,7 +80,8 @@ pointer. One commit an engine, after item 3's first part.
 6. **A script files a picture.** Chosen on 2026-12-02 from the session's read of the tree against
     the README. What N 4.8 and 4.10 spell by hand, a script that names a picture by time, item and
     word into the day's dump folder with its captions line, and promotes one to the readings as a
-    dated WebP with its caption line, checking the white ground and the width. One commit.
+    dated WebP with its caption line, checking the white ground and the width. One commit. Done at
+    `f4071aa`.
 
 7. **The reviews' records against git.** Chosen on 2026-12-02 from the session's read of the tree
     against the README. A check that every hash a reply names exists, that each commit since the
@@ -587,3 +588,5 @@ cannot do of itself, and passed here only because the commit did not yet stand w
 lets the head stand unnamed and holds every commit before it, read through a helper a made history
 tests; that test failed first with the head held, the made head changing a check, and passes with it
 apart. The link row's row names `13ca744`.
+
+The reviews' records read against git in the commit carrying this line. `scripts/reviewcheck.py <repo>` fails a Done line whose hash is no commit, an item number the list uses twice, a devlog line for an item the list lacks or whose commit its item does not name, and, with `--staged`, each commit since the last reply that the reply staged does not name once; with no flag it reads the newest committed reply against the one before it. It ran clean over Tools and the nine modules. ReviewCheckTests failed first on each fault and on a staged review that changes no reply. The commits since the last reply, each named once as the check asks: `c389096`, the GPU gate; `be1b6ab`, a module with no commit yet; `171dd18`, the push gate; `aaf5318`, the push gate's workflow option; `bf90647`, the usage cache and the status calls; `ea49287`, the usage cache's batches; `266b90e`, the usage re-read test; `a44ad3a`, the README's two captures and the norm's rule for them; `c23e39e`, the README rule checked by script; `8192bdc`, a caption allowed past a blank line; `0430c42`, the README rule read only where the norm carries it; and `f4071aa`, the script that files a picture, whose Done line stands in the list.
