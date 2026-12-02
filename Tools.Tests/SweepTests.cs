@@ -28,7 +28,7 @@ public class SweepTests
     {
         var (exit, printed) = Sweep(new()
         {
-            ["README.md"] = $"[Devlog](DEVLOG.md)\n\n# Sample\n\n![The room]({Readings}2026-11-18-room.webp)\nThe room at noon.\n\n![The hall]({Readings}2026-11-18-hall.webp)\nThe hall at dusk.\n\nSample draws rooms.\n",
+            ["README.md"] = $"[Devlog](DEVLOG.md)\n\n# Sample\n\n![The room]({Readings}2026-11-18-room.webp)\nThe room at noon.\n\n![The hall]({Readings}2026-11-18-hall.webp)\n\nThe hall at dusk.\n\nSample draws rooms.\n",
             [Readings + "2026-11-18-room.webp"] = "white:1280",
             [Readings + "2026-11-18-hall.webp"] = "white",
             [Readings + "captions.md"] = "2026-11-18-room.webp | The room.\n2026-11-18-hall.webp | The hall.\n",

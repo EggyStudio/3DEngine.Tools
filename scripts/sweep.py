@@ -106,7 +106,7 @@ def read_tree(repo, forbidden):
 def readme_faults(repo, tracked):
     """The faults of the README's head against the rule of its captures, each its level, its rule,
     the path and the place. The head is what stands between the title and the first line that is
-    neither blank nor a picture nor the line directly under a picture, which is that picture's
+    neither blank nor a picture nor the first line under a picture, which is that picture's
     caption, and a README holds one to three there, each kept under the readings folder, at most
     1280 wide, with a line under it."""
     if "README.md" not in tracked:
@@ -118,10 +118,12 @@ def readme_faults(repo, tracked):
     while at < len(lines) and (not lines[at].strip() or CAPTURE.match(lines[at])):
         capture = CAPTURE.match(lines[at])
         if capture:
-            under = lines[at + 1] if at + 1 < len(lines) else ""
-            held = bool(under.strip()) and not CAPTURE.match(under)
+            after = at + 1
+            while after < len(lines) and not lines[after].strip():
+                after += 1
+            held = after < len(lines) and not CAPTURE.match(lines[after]) and not lines[after].startswith("#")
             shown.append((capture.group(1), held))
-            at += 1 if held else 0
+            at = after if held else at
         at += 1
 
     found = []
@@ -133,7 +135,7 @@ def readme_faults(repo, tracked):
         fault("a README with more than three captures", f"shows {len(shown)} captures, where three are the most")
     for path, held in shown:
         if not held:
-            fault("a README's capture with no line under it", f"the capture {path} has no line directly under it")
+            fault("a README's capture with no line under it", f"the capture {path} has no line under it")
         if not path.startswith(READINGS):
             fault("a README's capture outside the readings folder", f"the capture {path} is not under {READINGS}")
         elif path not in tracked:
