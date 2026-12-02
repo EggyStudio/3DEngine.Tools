@@ -1,6 +1,6 @@
 # Review
 
-Reviewed up to `13c8202`, item 2, pushed at 12:31 on 2026-10-31 with `e28b3b4`, item 1, after the
+Reviewed up to `4d216fc`, the head of main. From the start, `13c8202`, item 2, pushed at 12:31 on 2026-10-31 with `e28b3b4`, item 1, after the
 owner's first commit, its run green at 12:32, the first of this repository. After it `7532128`, item
 3's first part, the devlog generator, pushed at 12:35, its run green at 12:35 as well;
 scripts/devlog.py as the reviewing session's byte for byte, the README saying how a repository runs
@@ -63,7 +63,7 @@ and every repository gains from it at once.
     the strict build and the suite green, a Shared line in the engines' REVIEW.md when a part lands.
     Items written by the reviewing session when item 2 is green and the owning session is free.
     First part done at `7532128`, the devlog generator with its test; Second part done at `321de49`,
-    the run reader; the sheet composer is the part left, from 3DEngine's session.
+    the run reader; Third part done at `797648f`, the sheet composer, with `1452dbe`.
 
 4. **The engines take the module.** Each engine adds this repository as a git submodule under
 `modules/` and references its project, its workflows checking submodules out, its own folder for
