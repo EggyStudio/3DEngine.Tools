@@ -351,6 +351,8 @@ in the file `--message` names, which where none is given is not read, a note say
 staged is said and exits 0, and a commit given with `--staged` is refused with 2.
 
 A FAIL line stops a push, a WARN line is for the reviewer to read, and a note says what to look at.
+A commit already on origin/main is never amended, so where that exists its faults are given as WARN
+lines and only a commit beyond it can fail.
 The exit code is 0 where no line is a FAIL, 1 where a line is, and 2 where the check could not run,
 with the reason written to the error output. The names no commit may carry are a regular expression
 in the `FORBIDDEN_NAMES` environment variable and in no file, and where it is not set the check says

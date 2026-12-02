@@ -9,7 +9,9 @@
 # commit would take read from git, so a fault is found before the commit and not after it.
 # The range is origin/main..HEAD where none is given. A FAIL line stops a push and the exit code is
 # 1 where any commit has one; a WARN line is read by the reviewer, who decides; a note says what to
-# look at. The names no commit may carry come from the FORBIDDEN_NAMES environment variable alone,
+# look at. A commit already on origin/main, where that exists, is never amended, so its faults are
+# warned of and not failed, and only what lies beyond origin/main can stop a push.
+# The names no commit may carry come from the FORBIDDEN_NAMES environment variable alone,
 # a regular expression, and stand in no file, so the list is never itself committed; where it is
 # not set the check says it did not run. Each picture a commit adds under the readings is read for
 # its white ground and saved smaller under --thumbs, a folder under the system's temporary one
@@ -329,6 +331,12 @@ def check(repo, rev, names, thumbs, text=None):
     return sentence, fails, warns, notes
 
 
+def pushed(repo, commit):
+    """Whether the commit is on origin/main, which is false where origin/main does not exist."""
+    return subprocess.run(["git", "-C", repo, "merge-base", "--is-ancestor", commit, "origin/main"],
+                          capture_output=True).returncode == 0
+
+
 def main():
     arguments = [a for a in sys.argv[1:] if not a.startswith("--")]
     thumbs = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--thumbs=")), os.path.join(tempfile.gettempdir(), "commitcheck"))
@@ -369,6 +377,9 @@ def main():
         print("nothing is staged")
     for commit, label in readings:
         sentence, fails, warns, notes = check(repo, commit, names, thumbs, text if commit is None else None)
+        if fails and commit and pushed(repo, commit):
+            warns = [f"{line} (already on origin/main, so warned of and not failed)" for line in fails] + warns
+            fails = []
         print(f"{label} {'FAIL' if fails else 'WARN' if warns else 'ok'}  {sentence[:110]}")
         for line in fails:
             print(f"  FAIL {line}")

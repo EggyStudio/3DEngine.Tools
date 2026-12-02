@@ -42,6 +42,39 @@ public class CommitCheckTests
     }
 
     [NeedsPythonFact]
+    public void A_Fault_In_A_Commit_Already_On_Origin_Main_Is_Warned_Of_And_One_Beyond_It_Fails()
+    {
+        var repo = Directory.CreateTempSubdirectory("commitcheck-").FullName;
+        try
+        {
+            Git(repo, "init", "-q");
+            Commit(repo, "a.txt", Lead + "A file holds a letter.\n\nClaude-Session: https://example.com/one\n");
+            var pushed = Git(repo, "rev-parse", "HEAD").Trim();
+            Commit(repo, "b.txt", Lead + "A second file holds a letter.\n\nClaude-Session: https://example.com/two\n");
+            var names = new Dictionary<string, string?> { ["FORBIDDEN_NAMES"] = MadeUpName };
+
+            var (none, before) = Programs.Attempt("commitcheck.py", names, repo, pushed, "HEAD");
+            Git(repo, "update-ref", "refs/remotes/origin/main", pushed);
+            var (unpushed, printed) = Programs.Attempt("commitcheck.py", names, repo, pushed, "HEAD");
+            Git(repo, "update-ref", "refs/remotes/origin/main", "HEAD");
+            var (all, said) = Programs.Attempt("commitcheck.py", names, repo, pushed, "HEAD");
+
+            Assert.True(none == 1, before);
+            Assert.Contains($"{pushed[..8]} FAIL", before);
+            Assert.True(unpushed == 1, printed);
+            Assert.Contains($"{pushed[..8]} WARN", printed);
+            Assert.Contains("already on origin/main", printed);
+            Assert.Contains(" FAIL  A second file", printed);
+            Assert.True(all == 0, said);
+            Assert.DoesNotContain("FAIL", said);
+        }
+        finally
+        {
+            Delete(repo);
+        }
+    }
+
+    [NeedsPythonFact]
     public void A_Branch_Under_Claude_Fails_With_1()
     {
         var repo = Directory.CreateTempSubdirectory("commitcheck-").FullName;
