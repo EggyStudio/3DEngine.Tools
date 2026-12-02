@@ -96,11 +96,11 @@ pointer. One commit an engine, after item 3's first part.
     day's notes against the day's pictures; it fails on a picture without its caption line, reads
     each day's notes against its pictures, and gains a page render read by eye once. The two module
     scripts that may repeat the sheet helper's sRGB, PFM and WebP code are read by their imports
-    first, and a shared helper is an item only if they do. One commit.
+    first, and a shared helper is an item only if they do. One commit. Done at `0274597`.
 
 ## Verdicts
 
-Three red runs so far, the first two mended in the commit after each.
+Three red runs so far, each mended in the commit after it; the third's mend, `00deea0`, is green on the three systems.
 
 1. **Run 44345093619 of d3add46 was red on Windows alone (2026-11-18).** The sweep's tests split the
     script's output on a line feed and kept the carriage return, and Python wrote the pipe in the
