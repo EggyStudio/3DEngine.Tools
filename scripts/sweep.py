@@ -105,11 +105,19 @@ def read_tree(repo, forbidden):
 
 def readme_faults(repo, tracked):
     """The faults of the README's head against the rule of its captures, each its level, its rule,
-    the path and the place. The head is what stands between the title and the first line that is
-    neither blank nor a picture nor the first line under a picture, which is that picture's
-    caption, and a README holds one to three there, each kept under the readings folder, at most
-    1280 wide, with a line under it."""
+    the path and the place, none where the repository's NORM.md does not carry N 4.12. The head is
+    what stands between the title and the first line that is neither blank nor a picture nor the
+    first line under a picture, which is that picture's caption, and a README holds one to three
+    there, each kept under the readings folder, at most 1280 wide, with a line under it."""
     if "README.md" not in tracked:
+        return []
+    # The rule is the modules' norm, so a repository whose NORM.md does not carry it, an engine's
+    # or a profile's, is left to open its README as it chooses.
+    try:
+        with open(os.path.join(repo, ".github", "NORM.md"), encoding="utf-8", errors="replace") as f:
+            if "N 4.12 " not in f.read():
+                return []
+    except OSError:
         return []
     with open(os.path.join(repo, "README.md"), encoding="utf-8", errors="replace") as f:
         lines = f.read().split("\n")

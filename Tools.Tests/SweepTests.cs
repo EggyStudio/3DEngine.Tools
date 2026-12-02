@@ -28,6 +28,7 @@ public class SweepTests
     {
         var (exit, printed) = Sweep(new()
         {
+            [".github/NORM.md"] = "**N 4.12 The README shows what the module makes before it tells it.**\n",
             ["README.md"] = $"[Devlog](DEVLOG.md)\n\n# Sample\n\n![The room]({Readings}2026-11-18-room.webp)\nThe room at noon.\n\n![The hall]({Readings}2026-11-18-hall.webp)\n\nThe hall at dusk.\n\nSample draws rooms.\n",
             [Readings + "2026-11-18-room.webp"] = "white:1280",
             [Readings + "2026-11-18-hall.webp"] = "white",
@@ -42,6 +43,7 @@ public class SweepTests
     {
         var (exit, printed) = Sweep(new()
         {
+            [".github/NORM.md"] = "**N 4.12 The README shows what the module makes before it tells it.**\n",
             ["README.md"] = $"# Sample\n\n![Wide]({Readings}2026-11-18-wide.webp)\nThe wide one.\n\n![Bare]({Readings}2026-11-18-bare.webp)\n\n![Far](docs/far.webp)\nThe far one.\n\n![Four]({Readings}2026-11-18-four.webp)\nThe fourth.\n\nSample draws rooms.\n",
             [Readings + "2026-11-18-wide.webp"] = "white:1281",
             [Readings + "2026-11-18-bare.webp"] = "white",
@@ -61,10 +63,24 @@ public class SweepTests
     [NeedsPythonFact]
     public void A_Readme_With_No_Capture_Before_Its_First_Paragraph_Is_Failed()
     {
-        var (exit, printed) = Sweep(new() { ["README.md"] = "# Sample\n\nSample draws rooms.\n\n![Late](.github/assets/readings/2026-11-18-late.webp)\nToo late.\n" });
+        var (exit, printed) = Sweep(new() { [".github/NORM.md"] = "**N 4.12 The README shows what the module makes before it tells it.**\n", ["README.md"] = "# Sample\n\nSample draws rooms.\n\n![Late](.github/assets/readings/2026-11-18-late.webp)\nToo late.\n" });
 
         Assert.Equal(1, exit);
         Assert.Contains("FAIL a README with no capture under its title, 1", Programs.Lines(printed));
+    }
+
+    [NeedsPythonFact]
+    public void A_Readme_Is_Read_For_Its_Captures_Only_Where_The_Repositorys_Norm_Carries_The_Rule()
+    {
+        var (exit, printed) = Sweep(new()
+        {
+            [".github/NORM.md"] = "**N 4.11 A comment line holds to 100 columns.**\n",
+            ["README.md"] = "# Sample\n\nSample draws rooms.\n",
+        });
+        var (bare, said) = Sweep(new() { ["README.md"] = "# Sample\n\nSample draws rooms.\n" });
+
+        Assert.True(exit == 0, printed);
+        Assert.True(bare == 0, said);
     }
 
     [NeedsPythonFact]
