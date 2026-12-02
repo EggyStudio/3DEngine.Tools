@@ -1,7 +1,8 @@
 # Reads a checkout's tracked files as they stand by the rules scripts/commitcheck.py reads a
 # commit's added lines with, a comment line's width, the comment patterns, the middle dot, the
 # dashes and the spelling, the names FORBIDDEN_NAMES gives, and every picture under the readings or
-# devlog folders by the pictures' rule. It writes nothing.
+# devlog folders by the pictures' rule, and the README's captures by the rule of its head. It
+# writes nothing.
 #
 #   python3 -I scripts/sweep.py <repo>
 #
@@ -23,6 +24,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from commitcheck import PICTURES, TEXT, line_faults, picture_faults  # noqa: E402
 
 SHOWN = 10
+CAPTURE = re.compile(r"^!\[[^\]]*\]\(([^)\s]+)\)\s*$")
+READINGS = ".github/assets/readings/"
+CAPTURE_WIDTH = 1280
 
 
 def forbidden_names():
@@ -90,12 +94,61 @@ def read_tree(repo, forbidden):
             folder = os.path.dirname(path)
             found.append(("WARN", "a picture its folder's captions.md gives no line", hide(path), hide(f"{path} has no line in {folder}/captions.md")))
 
+    found.extend(readme_faults(repo, set(paths)))
     for picture in pictures:
         path, faults = picture.result()
         for level, rule, said in faults:
             found.append((level, rule, hide(path), hide(f"{path} {said}")))
     pool.shutdown()
     return found, texts, len(pictures), len(paths)
+
+
+def readme_faults(repo, tracked):
+    """The faults of the README's head against the rule of its captures, each its level, its rule,
+    the path and the place. The head is what stands between the title and the first line that is
+    neither blank nor a picture nor the line directly under a picture, which is that picture's
+    caption, and a README holds one to three there, each kept under the readings folder, at most
+    1280 wide, with a line under it."""
+    if "README.md" not in tracked:
+        return []
+    with open(os.path.join(repo, "README.md"), encoding="utf-8", errors="replace") as f:
+        lines = f.read().split("\n")
+    at = next((number + 1 for number, line in enumerate(lines) if line.startswith("# ")), 0)
+    shown = []
+    while at < len(lines) and (not lines[at].strip() or CAPTURE.match(lines[at])):
+        capture = CAPTURE.match(lines[at])
+        if capture:
+            under = lines[at + 1] if at + 1 < len(lines) else ""
+            held = bool(under.strip()) and not CAPTURE.match(under)
+            shown.append((capture.group(1), held))
+            at += 1 if held else 0
+        at += 1
+
+    found = []
+    def fault(rule, place):
+        found.append(("FAIL", rule, "README.md", f"README.md {place}"))
+    if not shown:
+        fault("a README with no capture under its title", "shows no capture between its title and its first paragraph")
+    if len(shown) > 3:
+        fault("a README with more than three captures", f"shows {len(shown)} captures, where three are the most")
+    for path, held in shown:
+        if not held:
+            fault("a README's capture with no line under it", f"the capture {path} has no line directly under it")
+        if not path.startswith(READINGS):
+            fault("a README's capture outside the readings folder", f"the capture {path} is not under {READINGS}")
+        elif path not in tracked:
+            fault("a README's capture not in the tree", f"the capture {path} is not a tracked file")
+        else:
+            try:
+                from PIL import Image
+            except ImportError:
+                found.append(("WARN", "a picture not read, since Pillow is missing", "README.md", f"README.md the width of {path} was not read"))
+                continue
+            with Image.open(os.path.join(repo, path)) as image:
+                width = image.size[0]
+            if width > CAPTURE_WIDTH:
+                fault(f"a README's capture past {CAPTURE_WIDTH} wide", f"the capture {path} is {width} wide, where {CAPTURE_WIDTH} is the most")
+    return found
 
 
 def main():

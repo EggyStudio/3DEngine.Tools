@@ -13,12 +13,58 @@ public class SweepTests
         var (exit, printed) = Sweep(new()
         {
             ["scripts/a.py"] = "# Prints one.\nprint(1)\n",
-            ["README.md"] = "# Sample\n\n* " + string.Join(' ', Enumerable.Repeat("word", 25)) + "\n",
+            ["NOTES.md"] = "# Sample\n\n* " + string.Join(' ', Enumerable.Repeat("word", 25)) + "\n",
         });
 
         Assert.True(exit == 0, printed);
         Assert.Contains("swept 2 text files and 0 pictures of 2 tracked in ", printed);
         Assert.DoesNotContain("FAIL", printed);
+    }
+
+    private const string Readings = ".github/assets/readings/";
+
+    [NeedsPythonFact]
+    public void A_Readme_That_Shows_Its_Captures_Under_The_Title_Passes()
+    {
+        var (exit, printed) = Sweep(new()
+        {
+            ["README.md"] = $"[Devlog](DEVLOG.md)\n\n# Sample\n\n![The room]({Readings}2026-11-18-room.webp)\nThe room at noon.\n\n![The hall]({Readings}2026-11-18-hall.webp)\nThe hall at dusk.\n\nSample draws rooms.\n",
+            [Readings + "2026-11-18-room.webp"] = "white:1280",
+            [Readings + "2026-11-18-hall.webp"] = "white",
+            [Readings + "captions.md"] = "2026-11-18-room.webp | The room.\n2026-11-18-hall.webp | The hall.\n",
+        });
+
+        Assert.True(exit == 0, printed);
+    }
+
+    [NeedsPythonFact]
+    public void A_Readme_Is_Failed_For_Each_Way_It_Breaks_The_Rule_Of_Its_Captures()
+    {
+        var (exit, printed) = Sweep(new()
+        {
+            ["README.md"] = $"# Sample\n\n![Wide]({Readings}2026-11-18-wide.webp)\nThe wide one.\n\n![Bare]({Readings}2026-11-18-bare.webp)\n\n![Far](docs/far.webp)\nThe far one.\n\n![Four]({Readings}2026-11-18-four.webp)\nThe fourth.\n\nSample draws rooms.\n",
+            [Readings + "2026-11-18-wide.webp"] = "white:1281",
+            [Readings + "2026-11-18-bare.webp"] = "white",
+            [Readings + "2026-11-18-four.webp"] = "white",
+            ["docs/far.webp"] = "white",
+        });
+
+        Assert.Equal(1, exit);
+        var lines = Programs.Lines(printed);
+        Assert.Contains("FAIL a README with more than three captures, 1", lines);
+        Assert.Contains("FAIL a README's capture past 1280 wide, 1", lines);
+        Assert.Contains("FAIL a README's capture with no line under it, 1", lines);
+        Assert.Contains("FAIL a README's capture outside the readings folder, 1", lines);
+        Assert.Contains("  README.md the capture " + Readings + "2026-11-18-wide.webp is 1281 wide, where 1280 is the most", lines);
+    }
+
+    [NeedsPythonFact]
+    public void A_Readme_With_No_Capture_Before_Its_First_Paragraph_Is_Failed()
+    {
+        var (exit, printed) = Sweep(new() { ["README.md"] = "# Sample\n\nSample draws rooms.\n\n![Late](.github/assets/readings/2026-11-18-late.webp)\nToo late.\n" });
+
+        Assert.Equal(1, exit);
+        Assert.Contains("FAIL a README with no capture under its title, 1", Programs.Lines(printed));
     }
 
     [NeedsPythonFact]
@@ -157,13 +203,13 @@ public class SweepTests
         string Split(string first) => first + "heat" + " sheet";
         var (exit, printed) = Sweep(new()
         {
-            ["README.md"] = $"# Sample\n\nThe {Split("c")} lists the types.\nThe cheatsheet is written.\n",
+            ["NOTES.md"] = $"# Sample\n\nThe {Split("c")} lists the types.\nThe cheatsheet is written.\n",
             ["Sample/A.cs"] = $"class A {{ string Title = \"{Split("C")}\"; }}\n",
         });
 
         Assert.Equal(1, exit);
         Assert.Contains("FAIL the cheatsheet written as two words, 2", Programs.Lines(printed));
-        Assert.DoesNotContain("README.md:4", printed);
+        Assert.DoesNotContain("NOTES.md:4", printed);
     }
 
     [NeedsPythonFact]
@@ -235,7 +281,11 @@ public class SweepTests
             var file = Path.Combine(repo, path);
             Directory.CreateDirectory(Path.GetDirectoryName(file)!);
             if (path.EndsWith(".webp", StringComparison.Ordinal))
-                Programs.Run(Programs.Python.Value!, repo, "-I", "-c", $"from PIL import Image; Image.new('RGB', (64, 32), '{text}').save(r'{file}')");
+            {
+                // A shade, and after a colon a width, where a test wants a wide picture.
+                var (colour, width) = text.Contains(':', StringComparison.Ordinal) ? (text.Split(':')[0], text.Split(':')[1]) : (text, "64");
+                Programs.Run(Programs.Python.Value!, repo, "-I", "-c", $"from PIL import Image; Image.new('RGB', ({width}, 32), '{colour}').save(r'{file}')");
+            }
             else
                 File.WriteAllText(file, text);
         }

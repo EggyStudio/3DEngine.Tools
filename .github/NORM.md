@@ -113,7 +113,9 @@ thing, a plain picture or a pair and not a table of readings, each with one line
 what it shows. A capture there is made by the module's own programs, names no engine, is at most
 1280 wide and is kept beside the other readings. Its edges are smooth, each pixel the average of
 four samples or more across it, a leaf's or a blade's cutout counted by the share it covers and not
-as all or nothing. It is retaken when what it shows changes, in the commit that changes it.
+as all or nothing. It is retaken when what it shows changes, in the commit that changes it. By
+scripts/sweep.py, which fails a README with no capture under its title, more than three, one without
+its line, one outside the readings folder or one past 1280 wide, and by review for the rest.
 
 ## 6 Build and package
 
@@ -239,7 +241,7 @@ writes into nor clears a folder it did not make. By review.
 | N 4.9 | by review |
 | N 4.10 | by review |
 | N 4.11 | to check, a test in each module |
-| N 4.12 | by review |
+| N 4.12 | by script |
 | N 6.1 | to check at the first push |
 | N 6.2 | to check at the first push |
 | N 6.6 | to check at the first commit |

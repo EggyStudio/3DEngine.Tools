@@ -71,6 +71,29 @@ this code becoming the binding of the module's interfaces (N 2.1) and the rest d
 used by an engine is committed here first and pushed before the engine's commit that moves the
 pointer. One commit an engine, after item 3's first part.
 
+5. **The README rule checked.** Chosen on 2026-12-02 from the session's read of the tree against the
+    README. N 4.12 has no check; a rule reads a README's first pictures before its first paragraph,
+    one to three of them, a line under each, the file under the readings folder and the width at
+    most 1280, in the norm's check with the row's conformance moved from review to script. The two
+    older readings at 1560 and 2000 wide are named by the check and their modules told. One commit.
+
+6. **A script files a picture.** Chosen on 2026-12-02 from the session's read of the tree against
+    the README. What N 4.8 and 4.10 spell by hand, a script that names a picture by time, item and
+    word into the day's dump folder with its captions line, and promotes one to the readings as a
+    dated WebP with its caption line, checking the white ground and the width. One commit.
+
+7. **The reviews' records against git.** Chosen on 2026-12-02 from the session's read of the tree
+    against the README. A check that every hash a reply names exists, that each commit since the
+    last reply is named once, and that a Done line's item number matches the list, run by the
+    reviews by eye today. One commit.
+
+8. **The devlog's check.** Chosen on 2026-12-02 from the session's read of the tree against the
+    README. The devlog's generator counts a picture with no caption and never fails it and checks no
+    day's notes against the day's pictures; it fails on a picture without its caption line, reads
+    each day's notes against its pictures, and gains a page render read by eye once. The two module
+    scripts that may repeat the sheet helper's sRGB, PFM and WebP code are read by their imports
+    first, and a shared helper is an item only if they do. One commit.
+
 ## Verdicts
 
 Two red runs so far, the first mended in the commit after it.
