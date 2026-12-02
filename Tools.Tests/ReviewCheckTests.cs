@@ -148,6 +148,11 @@ public class ReviewCheckTests
             return Git("rev-parse", "--short=7", "HEAD").Trim();
         }
 
-        public void Dispose() => Directory.Delete(Path, true);
+        // Git writes its objects read-only, which Windows will not delete until it is cleared.
+        public void Dispose()
+        {
+            foreach (var file in Directory.EnumerateFiles(Path, "*", SearchOption.AllDirectories)) File.SetAttributes(file, FileAttributes.Normal);
+            Directory.Delete(Path, true);
+        }
     }
 }

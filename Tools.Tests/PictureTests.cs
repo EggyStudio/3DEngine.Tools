@@ -142,8 +142,10 @@ public class PictureTests
         public string Size(string relative) =>
             Programs.Run(Programs.Python.Value!, Path, "-I", "-c", $"from PIL import Image; i = Image.open(r'{File(relative)}'); print(f'{{i.size[0]}}x{{i.size[1]}}', end='')");
 
+        // Git writes its objects read-only, which Windows will not delete until it is cleared.
         public void Dispose()
         {
+            foreach (var file in Directory.EnumerateFiles(Path, "*", SearchOption.AllDirectories)) System.IO.File.SetAttributes(file, FileAttributes.Normal);
             Directory.Delete(Path, true);
             if (Directory.Exists(Path + "-shots")) Directory.Delete(Path + "-shots", true);
         }
